@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F5F0E6;
+    color: #171717;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+@layer components {
+  /* Neo-Brutalist Surfaces */
+  .nb-box {
+    background-color: #FFFFFF;
+    border: 2px solid #171717;
+    border-radius: 4px;
+    box-shadow: 4px 4px 0px #171717;
+  }
+
+  .nb-box-lg {
+    background-color: #FFFFFF;
+    border: 2.5px solid #171717;
+    border-radius: 6px;
+    box-shadow: 6px 6px 0px #171717;
+  }
+
+  .nb-box-cream {
+    background-color: #F5F0E6;
+    border: 2px solid #171717;
+    border-radius: 4px;
+    box-shadow: 4px 4px 0px #171717;
+  }
+
+  .nb-box-hover {
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .nb-box-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #171717;
+  }
+
+  /* Neo-Brutalist Buttons */
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid #171717;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    cursor: pointer;
+  }
+  .nb-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px #171717 !important;
+  }
+  .nb-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .nb-btn-cobalt {
+    background-color: #244BFF;
+    color: #FFFFFF;
+    box-shadow: 4px 4px 0px #171717;
+  }
+  .nb-btn-cobalt:hover:not(:disabled) {
+    background-color: #193CE6;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px #171717;
+  }
+
+  .nb-btn-lime {
+    background-color: #D5FF3F;
+    color: #171717;
+    box-shadow: 4px 4px 0px #171717;
+  }
+  .nb-btn-lime:hover:not(:disabled) {
+    background-color: #C9FB1E;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px #171717;
+  }
+
+  .nb-btn-white {
+    background-color: #FFFFFF;
+    color: #171717;
+    box-shadow: 4px 4px 0px #171717;
+  }
+  .nb-btn-white:hover:not(:disabled) {
+    background-color: #F5F0E6;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px #171717;
+  }
+
+  .nb-btn-black {
+    background-color: #171717;
+    color: #FFFFFF;
+    box-shadow: 4px 4px 0px #244BFF;
+  }
+  .nb-btn-black:hover:not(:disabled) {
+    background-color: #262626;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px #244BFF;
+  }
+
+  /* Neo-Brutalist Inputs */
+  .nb-input {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 2px solid #171717;
+    border-radius: 4px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: #171717;
+    transition: box-shadow 0.12s ease, background-color 0.12s ease;
+  }
+  .nb-input::placeholder {
+    color: rgba(23, 23, 23, 0.45);
+  }
+  .nb-input:focus {
+    outline: none;
+    background-color: #FFFDF8;
+    box-shadow: 3px 3px 0px #244BFF;
+  }
+}
+
+/* Subtle architectural grid background */
+.nb-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(23, 23, 23, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 23, 23, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

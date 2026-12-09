@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node & Frontend Build Artifacts
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Local Database & Runtime Uploads (keep demo assets)
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/*
+!backend/uploads/demo/
+
+# Logs & OS Files
+*.log
+.DS_Store
+Thumbs.db
