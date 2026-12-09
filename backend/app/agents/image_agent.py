@@ -91,13 +91,32 @@ class ImageIntelligenceAgent:
     def _resolve_disk_path(self, image_url: str) -> Optional[Path]:
         if not image_url:
             return None
-        # URLs are like /uploads/...
         cleaned = image_url.lstrip("/")
         if cleaned.startswith("uploads/"):
             rel = cleaned[len("uploads/") :]
+            if rel.startswith("demo/"):
+                demo_file = settings.DEMO_UPLOAD_DIR / rel[len("demo/") :]
+                if demo_file.exists() and demo_file.is_file():
+                    return demo_file
             p = settings.UPLOAD_DIR / rel
             if p.exists() and p.is_file():
                 return p
+            # Re-hydrate from persistent DB image store if container disk was reset
+            try:
+                from ..database import SessionLocal
+                from ..models import StoredImage
+
+                db = SessionLocal()
+                try:
+                    stored = db.query(StoredImage).filter(StoredImage.filename == rel).first()
+                    if stored:
+                        p.parent.mkdir(parents=True, exist_ok=True)
+                        p.write_bytes(stored.data)
+                        return p
+                finally:
+                    db.close()
+            except Exception:
+                return None
         return None
 
     def _try_gemini_vision(self, image_path: Path, title_hint: str, category_hint: str) -> Optional[dict[str, Any]]:

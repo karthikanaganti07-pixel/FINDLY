@@ -13,7 +13,7 @@ from ..agents.orchestrator import orchestrator
 from ..campus_locations import resolve_location
 from ..config import settings
 from ..database import get_db
-from ..models import AgentActivityLog, Claim, FoundItem, LostItem, MatchRecord, Notification, User
+from ..models import AgentActivityLog, Claim, FoundItem, LostItem, MatchRecord, Notification, StoredImage, User
 from ..schemas import VALID_CATEGORIES
 from ..security import get_current_user, get_optional_user
 from ..serializers import serialize_found_item, serialize_lost_item, serialize_match
@@ -21,7 +21,7 @@ from ..serializers import serialize_found_item, serialize_lost_item, serialize_m
 router = APIRouter(prefix="/api", tags=["Items & Dashboard"])
 
 
-async def _save_validated_images(files: list[UploadFile]) -> list[str]:
+async def _save_validated_images(files: list[UploadFile], db: Session) -> list[str]:
     saved_urls: list[str] = []
     if len(files) > 5:
         raise HTTPException(
@@ -63,6 +63,21 @@ async def _save_validated_images(files: list[UploadFile]) -> list[str]:
         safe_name = f"{uuid.uuid4().hex}{ext}"
         dest = settings.UPLOAD_DIR / safe_name
         dest.write_bytes(raw)
+
+        mime_map = {
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".png": "image/png",
+            ".webp": "image/webp",
+            ".gif": "image/gif",
+        }
+        db.add(
+            StoredImage(
+                filename=safe_name,
+                content_type=upload.content_type or mime_map.get(ext, "image/png"),
+                data=raw,
+            )
+        )
         saved_urls.append(f"/uploads/{safe_name}")
 
     return saved_urls
@@ -111,7 +126,7 @@ async def create_lost_item(
     if len(description.strip()) < 5:
         raise HTTPException(status_code=400, detail="Please provide a meaningful description.")
 
-    image_urls = await _save_validated_images(images)
+    image_urls = await _save_validated_images(images, db)
     loc = resolve_location(location_name, location_id)
     lost_dt = _parse_iso_datetime(lost_at)
 
@@ -189,7 +204,7 @@ async def create_found_item(
     if len(description.strip()) < 5:
         raise HTTPException(status_code=400, detail="Please provide a meaningful description.")
 
-    image_urls = await _save_validated_images(images)
+    image_urls = await _save_validated_images(images, db)
     loc = resolve_location(location_name, location_id)
     found_dt = _parse_iso_datetime(found_at)
 

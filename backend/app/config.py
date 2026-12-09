@@ -9,6 +9,27 @@ load_dotenv(ROOT_DIR / ".env")
 load_dotenv(BASE_DIR / ".env")
 
 
+def _normalize_database_url(raw_url: str) -> str:
+    url = (raw_url or "").strip()
+    if not url:
+        return f"sqlite:///{(BASE_DIR / 'findly.db').as_posix()}"
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
+def _parse_origins(raw: str) -> list[str]:
+    defaults = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    extra = [o.strip().rstrip("/") for o in (raw or "").split(",") if o.strip()]
+    merged: list[str] = []
+    for origin in defaults + extra:
+        if origin not in merged:
+            merged.append(origin)
+    return merged
+
+
 class Settings:
     APP_NAME: str = os.getenv("APP_NAME", "FINDLY")
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
@@ -16,7 +37,10 @@ class Settings:
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "720"))
 
-    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{(BASE_DIR / 'findly.db').as_posix()}")
+    DATABASE_URL: str = _normalize_database_url(os.getenv("DATABASE_URL", ""))
+
+    CORS_ORIGINS: list[str] = _parse_origins(os.getenv("CORS_ORIGINS", ""))
+    CORS_ORIGIN_REGEX: str = os.getenv("CORS_ORIGIN_REGEX", "").strip()
 
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
@@ -32,8 +56,8 @@ class Settings:
     ALLOWED_IMAGE_EXTENSIONS: set[str] = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
     ALLOWED_IMAGE_MIMES: set[str] = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 
-    UPLOAD_DIR: Path = BASE_DIR / "uploads"
-    DEMO_UPLOAD_DIR: Path = UPLOAD_DIR / "demo"
+    UPLOAD_DIR: Path = Path(os.getenv("UPLOAD_DIR", str(BASE_DIR / "uploads")))
+    DEMO_UPLOAD_DIR: Path = BASE_DIR / "uploads" / "demo"
 
     DEFAULT_WEIGHTS: dict[str, float] = {
         "image_similarity": 0.30,

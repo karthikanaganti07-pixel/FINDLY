@@ -175,6 +175,17 @@ def test_upload_validation_and_full_matching_claim_recovery_flow(client: TestCli
     )
     assert found_res.status_code == 201
     found_id = found_res.json()["item"]["id"]
+    found_img_url = found_res.json()["item"]["image_urls"][0]
+
+    # Verify uploaded image persists via DB StoredImage even if ephemeral container disk is wiped
+    from app.config import settings
+    uploaded_disk_file = settings.UPLOAD_DIR / found_img_url.split("/uploads/", 1)[1]
+    assert uploaded_disk_file.exists()
+    uploaded_disk_file.unlink()
+    assert not uploaded_disk_file.exists()
+    served = client.get(found_img_url)
+    assert served.status_code == 200
+    assert served.content == png
 
     # Privacy check: Owner viewing public found items must NOT see private fields
     found_list = client.get("/api/items/found", headers=owner_headers).json()

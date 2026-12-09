@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     JSON,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -178,3 +179,14 @@ class SystemConfig(Base):
     key = Column(String(80), primary_key=True)
     value = Column(JSON, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class StoredImage(Base):
+    """Persists uploaded user photographs in DB so images survive ephemeral container restarts."""
+
+    __tablename__ = "stored_images"
+
+    filename = Column(String(160), primary_key=True)
+    content_type = Column(String(80), nullable=False)
+    data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
